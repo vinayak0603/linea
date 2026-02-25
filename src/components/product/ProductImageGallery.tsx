@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import ImageZoom from "./ImageZoom";
 import pantheonImage from "@/assets/pantheon.jpg";
 import eclipseImage from "@/assets/eclipse.jpg";
@@ -44,7 +45,7 @@ const ProductImageGallery = () => {
 
   const handleTouchEnd = () => {
     if (!touchStartX.current || !touchEndX.current) return;
-    
+
     const difference = touchStartX.current - touchEndX.current;
     const minSwipeDistance = 50;
 
@@ -66,19 +67,24 @@ const ProductImageGallery = () => {
     <div className="w-full">
       {/* Desktop: Vertical scrolling gallery (1024px and above) */}
       <div className="hidden lg:block">
-        <div className="space-y-4">
+        <div className="space-y-6">
           {productImages.map((image, index) => (
-            <div 
-              key={index} 
-              className="w-full aspect-square overflow-hidden cursor-pointer group"
+            <motion.div
+              key={index}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8, delay: index * 0.1, ease: [0.16, 1, 0.3, 1] }}
+              className="w-full aspect-[4/5] overflow-hidden cursor-crosshair group relative bg-[#F9F9F9] rounded-sm"
               onClick={() => handleImageClick(index)}
             >
               <img
                 src={image}
                 alt={`Product view ${index + 1}`}
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
               />
-            </div>
+              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/[0.02] transition-colors duration-500" />
+            </motion.div>
           ))}
         </div>
       </div>
@@ -86,32 +92,41 @@ const ProductImageGallery = () => {
       {/* Tablet/Mobile: Image slider (below 1024px) */}
       <div className="lg:hidden">
         <div className="relative">
-          <div 
-            className="w-full aspect-square overflow-hidden cursor-pointer group touch-pan-y"
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="w-full aspect-square overflow-hidden cursor-pointer group touch-pan-y bg-[#F9F9F9] rounded-sm"
             onClick={() => handleImageClick(currentImageIndex)}
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
           >
-            <img
-              src={productImages[currentImageIndex]}
-              alt={`Product view ${currentImageIndex + 1}`}
-              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 select-none"
-            />
-          </div>
-          
-          {/* Dots indicator */}
-          <div className="flex justify-center mt-4 gap-2">
-            {productImages.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => setCurrentImageIndex(index)}
-                className={`w-2 h-2 rounded-full transition-colors ${
-                  index === currentImageIndex ? 'bg-foreground' : 'bg-muted'
-                }`}
+            <AnimatePresence mode="wait">
+              <motion.img
+                key={currentImageIndex}
+                src={productImages[currentImageIndex]}
+                alt={`Product view ${currentImageIndex + 1}`}
+                initial={{ opacity: 0, scale: 1.05 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                className="w-full h-full object-cover select-none"
               />
-            ))}
-          </div>
+            </AnimatePresence>
+            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+              {productImages.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setCurrentImageIndex(index);
+                  }}
+                  className={`h-0.5 transition-all duration-500 ${index === currentImageIndex ? 'w-8 bg-foreground' : 'w-4 bg-foreground/20'
+                    }`}
+                />
+              ))}
+            </div>
+          </motion.div>
         </div>
       </div>
 

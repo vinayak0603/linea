@@ -10,15 +10,15 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      
-      <main className="pt-6">
-        <FiftyFiftySection />
-        <ProductCarousel />
+
+      <main className="pt-0">
         <LargeHero />
+        {/*<FiftyFiftySection />*/}
+        <ProductCarousel />
         <OneThirdTwoThirdsSection />
         <EditorialSection />
       </main>
-      
+
       <Footer />
     </div>
   );

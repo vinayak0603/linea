@@ -5,30 +5,35 @@ import Footer from "../components/footer/Footer";
 import CategoryHeader from "../components/category/CategoryHeader";
 import FilterSortBar from "../components/category/FilterSortBar";
 import ProductGrid from "../components/category/ProductGrid";
+import { motion } from "framer-motion";
 
 const Category = () => {
   const { category } = useParams();
-  const [searchParams] = useSearchParams();
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background selection:bg-foreground selection:text-background">
       <Header />
-      
-      <main className="pt-6">
-        <CategoryHeader 
-          category={category || 'All Products'} 
+
+      <motion.main
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.8 }}
+        className="pt-24 md:pt-32"
+      >
+        <CategoryHeader
+          category={category || 'All Products'}
         />
-        
-        <FilterSortBar 
+
+        <FilterSortBar
           filtersOpen={filtersOpen}
           setFiltersOpen={setFiltersOpen}
           itemCount={24}
         />
-        
+
         <ProductGrid />
-      </main>
-      
+      </motion.main>
+
       <Footer />
     </div>
   );
